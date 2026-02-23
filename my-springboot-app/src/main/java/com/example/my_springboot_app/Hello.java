@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.my_springboot_app.entity.Accounts;
 import com.example.my_springboot_app.entity.Customer;
+import com.example.my_springboot_app.services.AccountService;
 import com.example.my_springboot_app.services.CustomerService;
 
 @CrossOrigin(origins="http://localhost:5173/")
@@ -30,9 +32,11 @@ public class Hello {
 
     private final CustomerService customerService;
     
-
-    public Hello(CustomerService customerService) {
+    private final AccountService accountService;
+    
+    public Hello(CustomerService customerService, AccountService accountService) {
         this.customerService = customerService;
+        this.accountService = accountService;
     }
     
 
@@ -69,7 +73,7 @@ public class Hello {
         Optional<Customer> customerOpt = customerService.getCust(id);
 
         logger.info("resss: " + customerOpt.get().getFullName());
-
+    
         if (customerOpt.isEmpty()) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body("Customer with ID " + id + " not found");
@@ -78,6 +82,27 @@ public class Hello {
         // 3. Prepare the successful response
         Map<String, Customer> map = new HashMap<>();
         map.put("response", customerOpt.get());
+
+        logger.info("result: " + map);
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(map);
+    }
+
+    @GetMapping("/api/balance")
+    public ResponseEntity<?> getHighestBalance(){
+
+        String max2Highest = accountService.getMaxBal();
+
+        logger.info("resss Balance: " + max2Highest);
+
+        if (max2Highest.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("not found");
+        }
+
+        // 3. Prepare the successful response
+        Map<String, String> map = new HashMap<>();
+        map.put("response", max2Highest);
 
         logger.info("result: " + map);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
